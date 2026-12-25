@@ -27,7 +27,7 @@ h1,h2,p{margin:0}
 .bar{height:56px;flex:none;border-radius:14px;font-weight:800;font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
 .back{background:#2E3238;border:1px solid #58656B;margin-top:auto}
 .hold::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.38);transform:scaleX(0);transform-origin:left;pointer-events:none}
-.hold.h::after{transform:scaleX(1);transition:transform 1s linear}
+.hold.h::after{transform:scaleX(1);transition:transform 2s linear}
 .plain{background:#1E1E1D;border:2px solid #BCBDB7;border-radius:14px;min-height:56px;font-weight:800;font-size:18px;padding:8px 14px}
 .light{background:#fff;color:#111317}
 .call{background:#D62828;border-radius:14px;min-height:52px;font-weight:800;font-size:18px;width:100%;flex:none}
@@ -95,7 +95,7 @@ aside{display:none}
 </head>
 <body>
 <div id="wrap">
-<aside><h1>Try every button</h1><p>This is a practice version. Hold a button for one second, just as people would in the real app.</p><div class="list"></div></aside>
+<aside><h1>Try every button</h1><p>This is a practice version. Hold a button for two seconds, just as people would in the real app.</p><div class="list"></div></aside>
 <main id="phone">
 <div id="demo">Practice demo: no calls, no alerts. Real emergency? Call 911.</div>
 
@@ -312,7 +312,7 @@ $('keys').onclick=e=>{const k=e.target.dataset.k,m=$('msg');if(!k)return;if(k===
 /* setup and checklist */
 const apply=()=>{$('meet').textContent=S.meet||'Not set yet';$('rooms').textContent=S.rooms||'Not set yet';$('office').textContent=(S.office||'Your office')+', pretend chat'};
 for(const k in S){const i=$('s-'+k);i.value=S[k];i.oninput=()=>{S[k]=i.value;store.set('setup',S);apply()}}
-const tests=['Emergency needs a full one-second hold','Active shooter opens and stays silent','Severe bleeding: each of the three tools','Tourniquet timer runs','CPR voice is clear on this phone','CPR metronome is loud enough in a noisy room','Fire shows our own meeting place','Safe rooms shows our own rooms','Chat keyboard is easy when hurried','Back to home works from every guide'];
+const tests=['Emergency needs a full two-second hold','Active shooter opens and stays silent','Severe bleeding: each of the three tools','Tourniquet timer runs','CPR voice is clear on this phone','CPR metronome is loud enough in a noisy room','Fire shows our own meeting place','Safe rooms shows our own rooms','Chat keyboard is easy when hurried','Back to home works from every guide'];
 const drawList=()=>all('.list').forEach(l=>{l.innerHTML=tests.map((t,i)=>`<label class="ck"><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span>${t}</span></label>`).join('')});
 document.addEventListener('change',e=>{const i=e.target.dataset?.i;if(i===undefined)return;done[i]=e.target.checked;store.set('done',done);drawList()});
 $('copy').onclick=()=>{navigator.clipboard?.writeText(log.join('\n')).then(()=>toast('Log copied'),()=>toast('Could not copy. Select the log text instead.'))};
@@ -332,8 +332,8 @@ $('join').onclick=()=>{if(!$('gc').value.trim())return toast('Type any code to c
 const fire=b=>{if(b.dataset.say){sendMsg(b.dataset.say);return}
  const t=b.dataset.hold;if(t==='home'&&cur==='home')return toast('You are on the home screen');if(t==='cpr')audio();go(t)};
 all('.hold').forEach(b=>{let t,ok=false;
- const on=()=>{clearTimeout(t);ok=false;b.classList.add('h');t=setTimeout(()=>{ok=true;setTimeout(()=>ok=false,700);b.classList.remove('h');if(cur!=='shooter'&&b.dataset.hold!=='shooter')try{navigator.vibrate?.(60)}catch{}fire(b)},1000)};
- const off=tip=>{const was=b.classList.contains('h');clearTimeout(t);b.classList.remove('h');if(tip&&was)toast('Hold for one second')};
+ const on=()=>{clearTimeout(t);ok=false;b.classList.add('h');t=setTimeout(()=>{ok=true;setTimeout(()=>ok=false,700);b.classList.remove('h');if(cur!=='shooter'&&b.dataset.hold!=='shooter')try{navigator.vibrate?.(60)}catch{}fire(b)},2000)};
+ const off=tip=>{const was=b.classList.contains('h');clearTimeout(t);b.classList.remove('h');if(tip&&was)toast('Keep holding for two seconds')};
  b.addEventListener('pointerdown',e=>{if(e.button)return;if(b.dataset.hold==='cpr')audio();on()});
  b.addEventListener('pointerup',()=>{if(b.dataset.hold==='cpr'||cur==='cpr')audio();off(true)});
  b.addEventListener('pointerleave',()=>off(false));b.addEventListener('pointercancel',()=>off(false));
