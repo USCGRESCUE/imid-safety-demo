@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>IMID Safety practice demo</title>
-<meta name="claude:search" content="A tappable practice demo of the IMID Safety phone app, opened with an access code. The first page has press-and-hold buttons for 911, tool access, managing the app and safety kits. Tool access opens active shooter, severe bleeding, CPR and fire guides, plus safe rooms and a pretend group chat on activated phones; managers edit sample safe rooms. The CPR guide speaks and starts a 120 beat metronome. Slate and charcoal mock-up; nothing calls 911 or alerts anyone.">
+<meta name="claude:search" content="A tappable practice demo of the IMID Safety phone app, opened with an access code. The first page has press-and-hold buttons for 911, tool access, managing the app and safety kits. Tool access opens active shooter, severe bleeding, CPR and fire guides, plus safe rooms and a pretend group chat on activated phones; managers edit sample safe rooms and add or remove people. The CPR guide speaks and starts a 120 beat metronome. Slate and charcoal mock-up; nothing calls 911 or alerts anyone.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,12 @@ h1,h2,p{margin:0}
 #hub .s{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px}
 #hub .s>*{flex-shrink:0}
 #hub h3{margin:0}
+#hub select{width:100%;min-height:50px;border:2px solid #7B878D;border-radius:12px;background:#1B1E24;color:#fff;padding:0 12px;font:inherit;font-size:18px}
+#hub .meter{height:14px;border-radius:7px;background:#111317;border:1px solid #7B878D;overflow:hidden}
+#hub .meter i{display:block;height:100%;background:#fff}
+#hub .count{font-size:26px;font-weight:800;line-height:1.1}
+#hub .tag{font-size:13px;font-weight:700;border:1px solid #BCBDB7;border-radius:8px;padding:2px 8px;white-space:nowrap}
+#hub .av{flex:none!important;width:44px;height:44px;border-radius:12px;background:#58656B;display:grid;place-items:center;font-weight:800;font-size:18px}
 #hub textarea{font:inherit;color:inherit}
 #hub [aria-pressed=true]{background:#fff!important;color:#111317!important}
 #hub .top{display:flex;align-items:center;gap:10px}
@@ -359,10 +365,11 @@ const SAMPLE={rooms:[
 {no:'7',name:'Storage room',desc:'Heavy cabinet can block the door.',items:['Fire extinguisher']}],
 kits:['Front desk, lower left drawer','Back hall, wall cabinet']};
 const COMMON=['Door wedge','Stop the Bleed kit','Tourniquet','First aid kit','Fire extinguisher','Flashlight','Phone','Water'];
-const blank=()=>({v:'front',role:'user',open:0});
+const blank=()=>({v:'front',role:'user',open:0,tab:'rooms',who:-1});
+const PEOPLE={cap:10,list:[{n:'Sample manager 1',m:1,on:1},{n:'Sample manager 2',m:1,on:1},{n:'Sample person 1',on:1},{n:'Sample person 2',on:1},{n:'Sample person 3',on:1},{n:'Sample person 4',on:0}]};
 const own=oldRooms&&oldRooms!=='Room 1, Room 5, Room 7'?{rooms:oldRooms.split(',').map(x=>x.trim()).filter(Boolean).map(name=>({no:'',name,desc:'',items:[]})),kits:[]}:copy(SAMPLE);
-let data=store.get('office',own),active=store.get('active',false),mgr=store.get('mgr',false),st=blank();
-const save=()=>{store.set('office',data);store.set('active',active);store.set('mgr',mgr)};
+let data=store.get('office',own),active=store.get('active',false),mgr=store.get('mgr',false),st=blank(),pp=store.get('people',copy(PEOPLE));
+const save=()=>{store.set('office',data);store.set('active',active);store.set('mgr',mgr);store.set('people',pp)};
 const svg=(b,c,w=2)=>`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const TILES=[['Active shooter','background:#000;border:1px solid #7B878D',svg('<circle cx="14.4" cy="3.8" r="2" fill="#fff"/><path d="m13 7.700-2.400 5.800 4.300 2.400-1 5.800M10.600 13.500l-2.400 3.800-4.800.5M13 7.700l-4.800 1-2 3.300M13 7.700l3.400 3.400 3.800-1"/>','#fff',1.8)],
 ['Severe bleeding','background:#F5C518','<svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500C9 7 5.500 10.600 5.500 14.500a6.500 6.500 0 0 0 13 0C18.500 10.600 15 7 12 2.500z" fill="#C8102E"/></svg>'],
@@ -372,7 +379,7 @@ const tiles=()=>`<div class="tiles">${TILES.map(t=>`<button data-hold="guide" da
 const top=(h,p,back)=>`<div class="top"><button class="home" data-hold="front" aria-label="IMID Safety logo, hold to go to the first page"><img src="${$('shield').src}" alt="" width="34"></button><div style="flex:1"><h3>${h}</h3>${p?`<p>${p}</p>`:''}</div>${back?`<button class="sm" data-a="${back[0]}">${back[1]}</button>`:''}</div>`;
 const kitBtn=`<button class="b olive" data-hold="kits"><span style="text-align:center">Buy safety kits<small>First aid, Stop the Bleed, tourniquets</small></span></button><p class="note" style="text-align:center">As an Amazon Associate I earn from qualifying purchases.</p>`;
 const ebar=()=>`<div class="bar"><button class="red" data-hold="call" aria-label="Hold to call 911">911</button>${TILES.map(t=>`<button style="${t[1]}" data-hold="guide" data-x="${t[0]}" aria-label="${t[0]}, hold to open">${t[2].replace('font-size:21px','font-size:17px')}</button>`).join('')}</div>`;
-const signin=m=>(m?`<label>Office code<input readonly value="SAMPLE-01"></label><label>Manager email<input readonly value="manager@example.com"></label><label>Password<input readonly type="text" value="••••••••"></label>`:`<label>Office code<input readonly value="SAMPLE-01"></label><label>Your name<input readonly value="Sample User"></label>`)+`<button class="b white" data-a="${m?'inM':'inU'}">${m?'Sign in as management':'Activate this phone'}</button><p class="note">${m?'Set up safe rooms, items and first aid kits.':'Employees do this once on each phone.'} Sample details are filled in.</p>`;
+const signin=m=>(m?`<label>Office code<input readonly value="SAMPLE-01"></label><label>Manager email<input readonly value="manager@example.com"></label><label>Password<input readonly type="text" value="••••••••"></label>`:`<label>Office code<input readonly value="SAMPLE-01"></label><label>Your name<input type="text" id="uname" maxlength="40" autocomplete="off" value="${e((pp.list.find(p=>!p.m&&!p.on)||pp.list.find(p=>!p.m)||{n:''}).n)}"></label>`)+`<button class="b white" data-a="${m?'inM':'inU'}">${m?'Sign in as management':'Activate this phone'}</button><p class="note">${m?'Set up safe rooms, items and first aid kits.':'Employees do this once on each phone. The name must be on the People list.'} Sample details are filled in.</p>`;
 const num=r=>e(r.no||'?');
 const F=(k,l,v,ph,area)=>`<label>${l}${area?`<textarea rows="2" data-f="${k}" maxlength="200" placeholder="${ph}">${e(v)}</textarea>`:`<input type="text" data-f="${k}" value="${e(v)}" maxlength="60" placeholder="${ph}">`}</label>`;
 const VIEW={
@@ -384,16 +391,26 @@ front:()=>`<img class="mark" src="${$('seal').src}" alt="IMID seal"><p class="na
 guides:()=>top('Emergency guides','Hold a button until it fills',['front','Back'])+`<button class="b red" style="min-height:80px;font-size:22px" data-hold="call"><span style="text-align:center">EMERGENCY<small>Hold to call 911</small></span></button>`+TILES.map(t=>`<button class="r" style="min-height:86px" data-hold="guide" data-x="${t[0]}"><span class="ic" style="${t[1]};flex:none">${t[2]}</span><span><strong style="font-size:22px">${t[0]}</strong></span></button>`).join('')+(active?`<div class="two"><button class="b or" style="justify-content:center;min-height:76px" data-hold="rooms">Safe rooms</button><button class="b" style="justify-content:center;min-height:76px;background:#4A5960;border:3px solid #BCBDB7" data-hold="chat">Group chat</button></div>`:`<p class="note" style="text-align:center">Safe rooms and Group chat appear here once this phone is activated under Manage your app.</p>`),
 sign:s=>top('IMID Safety','Focus on Safety',['front','Back'])+`<button class="b red" style="min-height:66px;font-size:21px" data-hold="call">EMERGENCY: Hold to call 911</button>${tiles()}<p class="note" style="text-align:center">Emergency guides open without signing in</p>
 <div class="card"><div class="seg"><button data-a="role" data-x="user" aria-pressed="${s.role==='user'}">User</button><button data-a="role" data-x="mgr" aria-pressed="${s.role==='mgr'}">Management</button></div>${signin(s.role==='mgr')}</div>`,
-edit:s=>VIEW.editPage0(s)+`<button class="b line" data-a="setup">Office details and test checklist</button>`+`<button class="b dark" data-a="out">Sign out of management</button>`,
-editPage0:s=>ebar()+top('Safe rooms','Saved on this phone only. Leave out private details.',['front','Home'])+data.rooms.map((r,i)=>s.open!==i?`<button class="r" data-a="open" data-x="${i}" aria-expanded="false"><span class="n">${num(r)}</span><span><strong>${e(r.name||'No name')}</strong><small>${e(r.items.join(', ')||'No key items yet')}</small></span><b>Open</b></button>`:
+edit:s=>s.tab==='people'?peoplePage(s):VIEW.editPage0(s)+`<button class="b line" data-a="setup">Office details and test checklist</button>`+`<button class="b dark" data-a="out">Sign out of management</button>`,
+editPage0:s=>ebar()+top('Safe rooms','Saved on this phone only. Leave out private details.',['front','Home'])+tabs('rooms')+data.rooms.map((r,i)=>s.open!==i?`<button class="r" data-a="open" data-x="${i}" aria-expanded="false"><span class="n">${num(r)}</span><span><strong>${e(r.name||'No name')}</strong><small>${e(r.items.join(', ')||'No key items yet')}</small></span><b>Open</b></button>`:
 `<div class="card" style="border:2px solid #C2410C"><div style="display:grid;grid-template-columns:96px 1fr;gap:8px">${F('no','Number',r.no,'5')}${F('name','Name (optional)',r.name,'Staff office')}</div>${F('desc','Description (optional)',r.desc,'Doors, locks, exits',1)}<p style="font-weight:600;font-size:15px">Tap the key items in this room</p><div class="chips">${[...COMMON,...r.items.filter(x=>!COMMON.includes(x))].map(x=>`<button data-a="tog" data-x="${e(x)}" aria-pressed="${r.items.includes(x)}">${e(x)}</button>`).join('')}</div>${adder('item','Something else')}<div class="two"><button class="b white" data-a="close">Done</button><button class="b dark" data-a="del" style="font-size:16px">${s.sure?'Tap again':'Delete room'}</button></div></div>`).join('')+`<button class="b line" data-a="new">+ Add a safe room</button>`+kitsEdit()};
+const tabs=t=>`<div class="seg"><button data-a="tab" data-x="rooms" aria-pressed="${t==='rooms'}">Safe rooms</button><button data-a="tab" data-x="people" aria-pressed="${t==='people'}">People</button></div>`;
+const status=p=>p.m?'Manager':p.on?'Active':'Waiting to activate';
+const addBox=()=>`<div class="add"><input type="text" data-new="person" placeholder="Name" aria-label="Name of the person to add" maxlength="40"><button class="sm" data-a="padd" style="background:#fff;color:#111317">Add</button></div>`;
+const codeBox=()=>`<div class="card"><p style="font-weight:600">Office code</p><div style="display:flex;gap:10px;align-items:center"><span class="count" style="flex:1">SAMPLE-01</span><button class="sm" data-a="share">Copy invite</button></div><p class="note">People type this code once to activate their phone. It only works for names you have added.</p></div>`;
+const moreBox=s=>s.buy?`<div class="card" style="border:2px solid #fff"><strong style="font-size:20px">Add 10 more users?</strong><p>Your office would go from ${pp.cap} to ${pp.cap+10} users. Billed yearly. Price not set yet.</p><div class="two"><button class="b white" data-a="buyok">Add 10</button><button class="b dark" data-a="buyno">Cancel</button></div><p class="note">Design only. Nothing is charged.</p></div>`:`<button class="b olive" data-a="buy"><span style="text-align:center">Add 10 more users<small>Billed yearly</small></span></button>`;
+const card=(p,i,s)=>`<div class="card" style="border:2px solid #fff"><div style="display:flex;gap:10px;align-items:center"><strong style="flex:1;font-size:20px">${e(p.n)}</strong><span class="tag">${status(p)}</span></div>${p.m?`<p>Every office keeps two managers, so a manager can be replaced but not removed.</p>${s.rep?`<label>Hand over to<select data-pick>${pp.list.map((q,j)=>q.m||!q.on?'':`<option value="${j}">${e(q.n)}</option>`).join('')}</select></label><button class="b white" data-a="prepok">Make them a manager</button>`:`<button class="b dark" data-a="prep">Replace this manager</button>`}`:`<p>Removing frees the spot. Their phone loses safe rooms and group chat. The emergency guides keep working.</p><button class="b dark" data-a="pdel">${s.sure?'Tap again to remove':'Remove from office'}</button>`}<button class="b white" data-a="pclose">Done</button></div>`;
+const line=(p,i,n)=>`<button class="r" data-a="who" data-x="${i}"><span class="av">${n}</span><span><strong>${e(p.n)}</strong><small>${status(p)}</small></span><b>Open</b></button>`;
+const peoplePage=s=>{const used=pp.list.length,left=pp.cap-used,L=pp.list;
+return ebar()+top('People','Saved on this phone only. Use made-up names.',['front','Home'])+tabs('people')+(
+`<div class="card"><div style="display:flex;align-items:baseline;gap:10px"><span class="count" style="flex:1">${left} ${left===1?'spot':'spots'} left</span><span>${used} of ${pp.cap} used</span></div><div class="meter" role="img" aria-label="${used} of ${pp.cap} spots used"><i style="width:${used/pp.cap*100}%"></i></div>${left?addBox():'<p>All spots are used. Remove someone or add 10 more users.</p>'}</div>`+codeBox()+[['Managers',p=>p.m],['Active',p=>!p.m&&p.on],['Waiting to activate',p=>!p.m&&!p.on]].map(([t,f])=>{const g=L.map((p,i)=>[p,i]).filter(([p])=>f(p));return g.length?`<p class="h">${t} (${g.length})</p>`+g.map(([p,i])=>s.who===i?card(p,i,s):line(p,i,e([...p.n][0].toUpperCase()))).join(''):''}).join('')+moreBox(s))};
 const adder=(k,ph)=>`<div class="add"><input type="text" data-new="${k}" placeholder="${ph}" aria-label="Add ${k==='kit'?'a first aid kit location':'a key item'}" maxlength="80"><button class="sm" data-a="add" data-x="${k}">Add</button></div>`;
 const kitsEdit=()=>`<p class="h">First aid kits</p>`+(data.kits.map((x,j)=>`<div class="r" style="padding:6px 6px 6px 14px"><span>${e(x)}</span><button class="sm" data-a="rmKit" data-x="${j}" aria-label="Remove ${e(x)}">Remove</button></div>`).join('')||'<p class="note">No locations yet.</p>')+adder('kit','Example: Front desk drawer');
 const userView=back=>top('Safe rooms',e(S.office||'Your office')+', view only',back||['front','Done'])+data.rooms.map(r=>`<div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="n">${num(r)}</span><strong style="font-size:20px">${e(r.name||'Room '+(r.no||'?'))}</strong></div>${r.desc?`<p>${e(r.desc)}</p>`:''}${r.items.length?`<div class="chips">${r.items.map(x=>`<span>${e(x)}</span>`).join('')}</div>`:''}</div>`).join('')+`<p class="h">First aid kits</p>`+data.kits.map(x=>`<div class="r"><span>${e(x)}</span></div>`).join('');
 VIEW.view=()=>ebar()+userView();VIEW.rooms=()=>ebar()+userView(['tools','Back']);
 const b=document.querySelector('#hub .s'),draw=keep=>{const y=b.scrollTop;b.innerHTML=VIEW[st.v](st);b.scrollTop=keep?y:0};
 const ID={'Active shooter':'shooter','Severe bleeding':'bleed','Cardiac arrest':'cpr',Fire:'fire'},room=()=>data.rooms[st.open];
-const act=(a,x)=>{let keep=0;if(a!=='del')st.sure=0;
+const act=(a,x)=>{let keep=0;if(a!=='del'&&a!=='pdel')st.sure=0;
 if(a==='guide'){if(x==='Cardiac arrest')audio();return go(ID[x])}
 if(a==='call')return go('emergency');
 if(a==='chat'||a==='setup')return go(a);
@@ -404,10 +421,22 @@ else if(a==='tools')st.v='guides';
 else if(a==='rooms'){st.v='rooms';note('Safe rooms')}
 else if(a==='sign'){st.v=mgr?'edit':'sign';st.role=x;note('Manage your app')}
 else if(a==='out'){mgr=false;st.v='sign';st.role='mgr';toast('Signed out of management')}
-else if(a==='inU'){active=true;st.v='view';note('Phone activated');toast('This phone is now active')}
+else if(a==='inU'){const v=b.querySelector('#uname').value.trim().toLowerCase(),p=pp.list.find(p=>p.n.toLowerCase()===v);if(!p)return toast('That name is not on the list. A manager can add it');p.on=1;active=true;st.v='view';note('Phone activated');toast('This phone is now active')}
 else if(a==='inM'){active=mgr=true;st.v='edit';st.open=0;note('Management signed in')}
 else{keep=1;
 if(a==='role')st.role=x;
+else if(a==='tab'){st.tab=x;st.open=-1;st.who=-1;keep=0}
+else if(a==='who'){st.who=+x;st.rep=0}
+else if(a==='pclose')st.who=-1;
+else if(a==='padd'){const i=b.querySelector('[data-new=person]'),v=i.value.trim();if(!v)return i.focus();if(pp.list.some(p=>p.n.toLowerCase()===v.toLowerCase()))return toast('That name is already on the list');if(pp.list.length>=pp.cap)return toast('All spots are used');pp.list.push({n:v,on:0});st.who=-1;toast(v+' added. Now send them the office code')}
+else if(a==='pdel'){if(!st.sure)st.sure=1;else{const n=pp.list.splice(st.who,1)[0].n;st.sure=0;st.who=-1;toast(n+' removed')}}
+else if(a==='prep'){if(!pp.list.some(p=>!p.m&&p.on))return toast('Add and activate someone first');st.rep=1}
+else if(a==='prepok'){const j=+b.querySelector('[data-pick]').value,o=pp.list[st.who],n=pp.list[j];o.m=0;n.m=1;pp.list[st.who]=n;pp.list[j]=o;st.who=-1;st.rep=0;toast(n.n+' is now a manager')}
+else if(a==='buy')st.buy=1;
+else if(a==='buyno')st.buy=0;
+else if(a==='buyok'){pp.cap+=10;st.buy=0;toast('10 spots added. Nothing was charged')}
+else if(a==='share'){const t='Your office uses the IMID Safety app. Open it, hold Manage your app, choose User, and enter office code SAMPLE-01.';navigator.clipboard?.writeText(t).then(()=>toast('Invite copied'),()=>toast('Could not copy on this device'));return}
+else if(a==='role')st.role=x;
 else if(a==='open')st.open=+x;
 else if(a==='close')st.open=-1;
 else if(a==='new'){data.rooms.push({no:'',name:'',desc:'',items:[]});st.open=data.rooms.length-1}
@@ -425,9 +454,9 @@ b.addEventListener('pointerup',v=>{if(hb?.dataset.x==='Cardiac arrest')audio();s
 document.addEventListener('pointerup',()=>{if(cur==='cpr')audio()});
 b.addEventListener('contextmenu',v=>v.target.closest('[data-hold]')&&v.preventDefault());
 b.addEventListener('input',v=>{const f=v.target.dataset.f;if(f){room()[f]=v.target.value;save()}});
-b.addEventListener('keydown',v=>{if(v.key==='Enter'&&v.target.dataset.new){v.preventDefault();act('add',v.target.dataset.new)}});
+b.addEventListener('keydown',v=>{if(v.key==='Enter'&&v.target.dataset.new){v.preventDefault();act(v.target.dataset.new==='person'?'padd':'add',v.target.dataset.new)}});
 document.querySelector('.strip').innerHTML=ebar().replace(/^<div class="bar">|<\/div>$/g,'').replace('class="red" data-hold="call"','class="hold" style="background:#D62828" data-hold="emergency"').replace(/data-hold="guide" data-x="([^"]+)"/g,(m,x)=>`class="hold" data-hold="${ID[x]}"`);
-Hub={show:()=>draw(),active:()=>active,to:v=>{if(v==='front')st=blank();else{st.v=v;note('Safe rooms')}},reset:()=>{data=copy(SAMPLE);active=mgr=false;st=blank();save()}};
+Hub={show:()=>draw(),active:()=>active,to:v=>{if(v==='front')st=blank();else{st.v=v;note('Safe rooms')}},reset:()=>{data=copy(SAMPLE);active=mgr=false;pp=copy(PEOPLE);st=blank();save()}};
 }
 all('.hold').forEach(b=>{let t,ok=false;
  const on=()=>{clearTimeout(t);ok=false;b.classList.add('h');t=setTimeout(()=>{ok=true;setTimeout(()=>ok=false,700);b.classList.remove('h');if(cur!=='shooter'&&b.dataset.hold!=='shooter')try{navigator.vibrate?.(60)}catch{}fire(b)},HOLD)};
