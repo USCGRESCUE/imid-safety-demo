@@ -103,8 +103,9 @@ h1,h2,p{margin:0}
 .big svg{width:min(210px,50vw);height:min(210px,28vh)}
 .big h2{font-size:30px;font-weight:800;line-height:1.1}
 .big p{font-size:18px;max-width:32ch}
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tools button{background:#1E1E1D;border:2px solid #F5C518;border-radius:14px;padding:10px 4px;font-weight:800;font-size:16px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tools button{background:#1E1E1D;border:2px solid #F5C518;border-radius:14px;padding:10px 6px;min-height:92px;font-weight:800;font-size:20px}
+.pair{display:flex;flex-direction:row-reverse;gap:8px}.pair button{flex:1}
 .tools small{display:block;font-weight:400;font-size:13px;color:#E4E0D5}
 #beat{width:min(190px,27vh);height:min(190px,27vh);border-radius:50%;background:#1D4ED8;border:6px solid #fff;display:grid;place-items:center;font-size:72px;font-weight:800;line-height:1}
 #beat.b{background:#fff;color:#1D4ED8}
@@ -184,7 +185,7 @@ aside{display:none}
 <div class="lc"><button class="logo hold" data-hold="front" aria-label="IMID Safety logo, hold to go to the first page"></button><button class="call hold" data-hold="emergency">Hold to call 911</button></div>
 <div class="big" id="bl" aria-live="polite"></div>
 <div id="tools" class="tools" hidden></div>
-<button class="plain" id="bn" style="background:#F5C518;color:#111;border-color:#F5C518;font-size:22px">Next</button>
+<div class="pair"><button class="plain" id="bn" style="background:#F5C518;color:#111;border-color:#F5C518;font-size:22px">Next</button><button class="plain" id="bw" hidden>Wrong spot</button></div>
 <button class="bar back hold" data-hold="back" style="margin-top:0">BACK</button>
 </section>
 
@@ -198,7 +199,8 @@ aside{display:none}
 
 <section class="screen" id="fire">
 <div class="lc"><button class="logo hold" data-hold="front" aria-label="IMID Safety logo, hold to go to the first page"></button><button class="call hold" data-hold="emergency">Hold to call 911</button></div>
-<p>Use an extinguisher only if you need it to get to safety: small fire, clear exit behind you.</p>
+<p><strong>Sound the alarm. Call 911. Get out.</strong></p>
+<p>Use an extinguisher only if you need it to get to safety: small fire, clear exit behind you. Any doubt, or it runs out? Leave now.</p>
 <div id="pass" style="display:grid;gap:8px"></div>
 <div class="card" style="background:#fff;color:#111317;border:3px solid #E4372A"><div><strong>Meet at your fire meeting location</strong><span id="meet" style="font-size:20px;font-weight:800"></span><br>Route blocked? Get yourself to a safe location. Stay safe.</div></div>
 <button class="bar back hold" data-hold="back">BACK</button>
@@ -255,6 +257,7 @@ press:P('<path d="M8 82h84" stroke-width="12" stroke="#d9a07c"/><circle cx="50" 
 gauze:P('<path d="M8 74h26l8 16h16l8-16h26" stroke="#d9a07c" stroke-width="8"/><path d="M42 74c-6-10 22-6 14-16s-22-2-12-16 24 0 14-14" /><path d="M50 6v10" stroke="#F5C518"/>'),
 tq:P('<path d="M6 40h88M6 72h88" stroke="#d9a07c"/><rect x="26" y="32" width="16" height="48" fill="#1E1E1D"/><path d="M14 22l40 12"/><circle cx="74" cy="57" r="6" fill="#C8102E" stroke="none"/><path d="M60 14a20 20 0 0 1 16 14m2-10-2 11-10-3" stroke="#F5C518"/>'),
 seal:P('<path d="M24 12c-8 24-8 52-4 80M76 12c8 24 8 52 4 80M38 10c4 8 20 8 24 0" stroke="#d9a07c"/><rect x="32" y="38" width="32" height="32" rx="6" fill="#58656B"/><circle cx="48" cy="54" r="5" fill="#C8102E" stroke="none"/>'),
+belly:P('<path d="M24 8c-6 28-6 56-2 84M76 8c6 28 6 56 2 84" stroke="#d9a07c"/><rect x="30" y="46" width="40" height="30" rx="8" fill="#58656B"/><path d="M50 52c-4 6-6 8-6 11a6 6 0 0 0 12 0c0-3-2-5-6-11z" fill="#7DD3FC" stroke="none"/>'),
 look:P('<path d="M50 10 92 86H8z"/><path d="M50 38v22M50 73v1"/>'),
 tap:P('<circle cx="20" cy="66" r="10"/><path d="M36 74h56"/><path d="M56 28v28M46 47l10 11 10-11"/><path d="M8 40c4-6 12-8 18-6M14 28c6-5 14-6 20-3" stroke="#7DD3FC"/>'),
 phone:P('<rect x="30" y="8" width="40" height="84" rx="8"/><text x="50" y="58" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" stroke="none">911</text><path d="M80 34c8 10 8 22 0 32M20 34c-8 10-8 22 0 32" stroke="#7DD3FC"/>'),
@@ -266,7 +269,7 @@ aim:P('<path d="M70 90c-16 0-22-10-18-22 2 6 6 6 6 0 0-10 4-16 12-22 0 10 16 14 
 squeeze:P('<path d="M14 34h60l12 8M14 56h54M30 34v-8M60 34v22"/><path d="M44 8v14m-6-6 6 7 6-7M44 86V68m-6 6 6-7 6 7" stroke="#F5C518"/>'),
 sweep:P('<path d="M12 50h76M24 36 10 50l14 14M76 36l14 14-14 14"/>')};
 const card=([d,h,t])=>`<div class="card">${D[d]}<div><strong>${h}</strong>${t}</div></div>`;
-$('rhf').innerHTML=[['run','RUN','Safe way out? Leave everything. Hands visible.'],['hide','HIDE','Lock or barricade. Lights off. Silent.'],['fight','FIGHT','Last resort, life in immediate danger. Full force.']].map(card).join('');
+$('rhf').innerHTML=[['run','RUN','Safe way out? Leave everything. Hands visible. Call 911 when you are safe.'],['hide','HIDE','Lock or barricade. Lights off. Silent.'],['fight','FIGHT','Last resort, life in immediate danger. Full force.']].map(card).join('');
 $('pass').innerHTML=[['pull','PULL','the pin'],['aim','AIM','low, at the base of the fire'],['squeeze','SQUEEZE','the handle'],['sweep','SWEEP','side to side']].map(card).join('');
 all('#pass svg').forEach(s=>s.style.cssText='width:52px;height:52px');all('#rhf svg').forEach(s=>s.style.cssText='width:64px;height:64px');
 /* sound: Web Audio clicks and spoken steps */
@@ -312,16 +315,21 @@ $('aed').onclick=()=>{note('AED arrived');$('cp').innerHTML='<h2>Turn on the AED
 $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted);if(muted)try{speechSynthesis.cancel()}catch{}};
 
 /* bleeding */
-let bi=0,tool='',tqAt=0,tqI;
-const T={Gauze:['gauze','Pack it, then press','Neck, armpit or groin. Pack gauze into the wound. Press hard on top.'],Tourniquet:['tq','High and tight','Arm or leg. High on the limb. Tighten until bleeding stops.'],'Chest seal':['seal','Cover the wound','Chest wound. Place the seal over it. Watch their breathing.']};
-const bleed=()=>{const b=$('bl');clearInterval(tqI);$('tools').hidden=bi!==1;$('bn').hidden=bi===1;$('bn').textContent=bi===3?'Start over':'Next';
- if(bi===0)b.innerHTML=D.press+'<h2>Press hard</h2><p>Both hands on the wound.</p>';
- if(bi===1)b.innerHTML='<h2>Where is the wound?</h2><p>Pick one below.</p>';
- if(bi===2){const t=T[tool];b.innerHTML=D[t[0]]+`<h2>${t[1]}</h2><p>${t[2]}</p>`+(tool==='Tourniquet'?'<button class="plain" id="tqb">Tourniquet is on: start timer</button>':'');if($('tqb'))$('tqb').onclick=()=>{tqAt=Date.now();note('Tourniquet timer started');bi=3;bleed()}}
- if(bi===3){b.innerHTML=D.press+`<h2>${tqAt?'Stay with them':'Keep pressing'}</h2><p>${tqAt?'Leave the tourniquet on until help arrives.':'Stay with them until help arrives.'}</p>`+(tqAt?'<p id="tqt" style="font-size:26px;font-weight:800"></p>':'');if(tqAt){const u=()=>{const s=Math.floor((Date.now()-tqAt)/1000);if($('tqt'))$('tqt').textContent='Tourniquet on '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};u();tqI=setInterval(u,1000)}}};
-$('tools').innerHTML=[['Gauze','Neck, armpit, groin'],['Tourniquet','Arm or leg'],['Chest seal','Chest']].map(t=>`<button data-tool="${t[0]}">${t[0]}<small>${t[1]}</small></button>`).join('');
-all('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;tqAt=0;note('Bleeding: '+tool);bi=2;bleed()});
-$('bn').onclick=()=>{if(bi===3)tqAt=0;bi=(bi+1)%4;bleed()};
+let bi=0,spot='',tqAt=0,tqI;
+const SPOTS={
+'Arm or leg':[['press','Press hard','Both hands on the wound.'],['tq','Still bleeding? Tourniquet','Place it 2 to 3 inches above the wound, not over the elbow or knee. Tighten until bleeding stops. No tourniquet? Pack the wound with gauze and press hard.'],['press','Keep pressing','Stay with them until help arrives.']],
+'Neck, armpit or groin':[['gauze','Pack it, then press','Pack gauze tightly into the wound. Then press hard on top.'],['press','Keep pressing','Stay with them until help arrives.']],
+'Chest':[['seal','Vented seal only','Open chest wound: use a vented chest seal. No vented seal? Leave it open to the air, or cover it with dry gauze. Do not pack it.'],['seal','Stay with them','Watch their breathing until help arrives.']],
+'Abdomen':[['belly','Cover it, do not pack it','Do not press on it. Do not push anything back in. Cover it loosely with a clean, moist dressing.'],['belly','Stay with them','Keep it covered until help arrives.']]};
+const bleed=()=>{const b=$('bl'),L=SPOTS[spot]||[],s=L[bi-1];clearInterval(tqI);$('tools').hidden=bi>0;$('bn').hidden=!bi;$('bw').hidden=!bi||tqAt>0;$('bn').textContent=bi===L.length?'Start over':'Next';
+ if(!s){b.innerHTML='<h2>Where is the wound?</h2><p>Call 911 with the red button, then pick one.</p>';return}
+ b.innerHTML=D[s[0]]+(tqAt?'<h2>Stay with them</h2><p>Leave the tourniquet on until help arrives.</p><p id="tqt" style="font-size:26px;font-weight:800"></p>':`<h2>${s[1]}</h2><p>${s[2]}</p>`)+(s[0]==='tq'?'<button class="plain" id="tqb">Tourniquet is on: start timer</button>':'');
+ if($('tqb'))$('tqb').onclick=()=>{tqAt=Date.now();note('Tourniquet timer started');bi=L.length;bleed()};
+ if(tqAt){const u=()=>{const n=Math.floor((Date.now()-tqAt)/1000);if($('tqt'))$('tqt').textContent='Tourniquet on '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};u();tqI=setInterval(u,1000)}};
+$('tools').innerHTML=Object.keys(SPOTS).map(k=>`<button data-spot="${k}">${k}</button>`).join('');
+all('[data-spot]').forEach(b=>b.onclick=()=>{spot=b.dataset.spot;tqAt=0;note('Bleeding: '+spot);bi=1;bleed()});
+$('bn').onclick=()=>{if(bi===SPOTS[spot].length){bi=0;tqAt=0}else bi++;bleed()};
+$('bw').onclick=()=>{bi=0;tqAt=0;bleed()};
 
 /* chat */
 const add=(who,t,c)=>{const p=document.createElement('p'),s=document.createElement('small');p.className=c||'';s.textContent=who;p.append(s,t);$('msgs').append(p);$('msgs').scrollTop=1e6};
@@ -336,7 +344,7 @@ $('keys').onclick=e=>{const k=e.target.dataset.k,m=$('msg');if(!k)return;if(k===
 /* setup and checklist */
 const apply=()=>{$('meet').textContent=S.meet||'Not set yet';$('office').textContent=(S.office||'Your office')+', pretend chat'};
 for(const k in S){const i=$('s-'+k);i.value=S[k];i.oninput=()=>{S[k]=i.value;store.set('setup',S);apply()}}
-const tests=['Emergency needs a full hold','Active shooter opens and stays silent','Severe bleeding: each of the three tools','Tourniquet timer runs','CPR voice is clear on this phone','CPR metronome is loud enough in a noisy room','Fire shows our own meeting place','Manage your app: safe rooms can be changed and stay saved','Chat keyboard is easy when hurried','Back and the logo work from every guide'];
+const tests=['Emergency needs a full hold','Active shooter opens and stays silent','Severe bleeding: each of the four wound spots','Tourniquet timer runs','CPR voice is clear on this phone','CPR metronome is loud enough in a noisy room','Fire shows our own meeting place','Manage your app: safe rooms can be changed and stay saved','Chat keyboard is easy when hurried','Back and the logo work from every guide'];
 const drawList=()=>all('.list').forEach(l=>{l.innerHTML=tests.map((t,i)=>`<label class="ck"><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span>${t}</span></label>`).join('')});
 document.addEventListener('change',e=>{const i=e.target.dataset?.i;if(i===undefined)return;done[i]=e.target.checked;store.set('done',done);drawList()});
 $('copy').onclick=()=>{navigator.clipboard?.writeText(log.join('\n')).then(()=>toast('Log copied'),()=>toast('Could not copy. Select the log text instead.'))};
@@ -398,7 +406,7 @@ const tabs=t=>`<div class="seg"><button data-a="tab" data-x="rooms" aria-pressed
 const status=p=>p.m?'Manager':p.on?'Active':'Waiting to activate';
 const addBox=()=>`<div class="add"><input type="text" data-new="person" placeholder="Name" aria-label="Name of the person to add" maxlength="40"><button class="sm" data-a="padd" style="background:#fff;color:#111317">Add</button></div>`;
 const codeBox=()=>`<div class="card"><p style="font-weight:600">Office code</p><div style="display:flex;gap:10px;align-items:center"><span class="count" style="flex:1">SAMPLE-01</span><button class="sm" data-a="share">Copy invite</button></div><p class="note">People type this code once to activate their phone. It only works for names you have added.</p></div>`;
-const moreBox=s=>s.buy?`<div class="card" style="border:2px solid #fff"><strong style="font-size:20px">Add 10 more users?</strong><p>Your office would go from ${pp.cap} to ${pp.cap+10} users. Billed yearly. Price not set yet.</p><div class="two"><button class="b white" data-a="buyok">Add 10</button><button class="b dark" data-a="buyno">Cancel</button></div><p class="note">Design only. Nothing is charged.</p></div>`:`<button class="b olive" data-a="buy"><span style="text-align:center">Add 10 more users<small>Billed yearly</small></span></button>`;
+const moreBox=s=>s.buy?`<div class="card" style="border:2px solid #fff"><strong style="font-size:20px">Add 10 more users?</strong><p>Your office would go from ${pp.cap} to ${pp.cap+10} users for an extra $9.95 a year.</p><p>Your office itself is free for the first year, then $9.95 a year.</p><div class="two"><button class="b white" data-a="buyok">Add 10</button><button class="b dark" data-a="buyno">Cancel</button></div><p class="note">Design only. Nothing is charged.</p></div>`:`<button class="b olive" data-a="buy"><span style="text-align:center">Add 10 more users<small>$9.95 a year</small></span></button>`;
 const card=(p,i,s)=>`<div class="card" style="border:2px solid #fff"><div style="display:flex;gap:10px;align-items:center"><strong style="flex:1;font-size:20px">${e(p.n)}</strong><span class="tag">${status(p)}</span></div>${p.m?`<p>Every office keeps two managers, so a manager can be replaced but not removed.</p>${s.rep?`<label>Hand over to<select data-pick>${pp.list.map((q,j)=>q.m||!q.on?'':`<option value="${j}">${e(q.n)}</option>`).join('')}</select></label><button class="b white" data-a="prepok">Make them a manager</button>`:`<button class="b dark" data-a="prep">Replace this manager</button>`}`:`<p>Removing frees the spot. Their phone loses safe rooms and group chat. The emergency guides keep working.</p><button class="b dark" data-a="pdel">${s.sure?'Tap again to remove':'Remove from office'}</button>`}<button class="b white" data-a="pclose">Done</button></div>`;
 const line=(p,i,n)=>`<button class="r" data-a="who" data-x="${i}"><span class="av">${n}</span><span><strong>${e(p.n)}</strong><small>${status(p)}</small></span><b>Open</b></button>`;
 const peoplePage=s=>{const used=pp.list.length,left=pp.cap-used,L=pp.list;
@@ -407,6 +415,8 @@ return ebar()+top('People','Saved on this phone only. Use made-up names.',['fron
 const adder=(k,ph)=>`<div class="add"><input type="text" data-new="${k}" placeholder="${ph}" aria-label="Add ${k==='kit'?'a first aid kit location':'a key item'}" maxlength="80"><button class="sm" data-a="add" data-x="${k}">Add</button></div>`;
 const kitsEdit=()=>`<p class="h">First aid kits</p>`+(data.kits.map((x,j)=>`<div class="r" style="padding:6px 6px 6px 14px"><span>${e(x)}</span><button class="sm" data-a="rmKit" data-x="${j}" aria-label="Remove ${e(x)}">Remove</button></div>`).join('')||'<p class="note">No locations yet.</p>')+adder('kit','Example: Front desk drawer');
 const userView=back=>top('Safe rooms',e(S.office||'Your office')+', view only',back||['front','Done'])+data.rooms.map(r=>`<div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="n">${num(r)}</span><strong style="font-size:20px">${e(r.name||'Room '+(r.no||'?'))}</strong></div>${r.desc?`<p>${e(r.desc)}</p>`:''}${r.items.length?`<div class="chips">${r.items.map(x=>`<span>${e(x)}</span>`).join('')}</div>`:''}</div>`).join('')+`<p class="h">First aid kits</p>`+data.kits.map(x=>`<div class="r"><span>${e(x)}</span></div>`).join('');
+const KITS=[['B01ITAKG6A','C-A-T tourniquet, Gen 7','North American Rescue. For severe bleeding from an arm or leg.'],['B0F5GFZPXY','Vented chest seals, 2 pack','Rhino Rescue. Choose Vented, not No-Vent.'],['B002UX74WM','Gauze rolls, 3 inch, box of 12','Dynarex, clean and non-sterile. For wound packing.']];
+VIEW.kits=()=>top('Safety kits','Opens Amazon in a new page',['front','Home'])+KITS.map(k=>`<div class="card"><strong style="font-size:20px">${k[1]}</strong><p>${k[2]}</p><a class="b white" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="https://www.amazon.com/dp/${k[0]}/ref=nosim?tag=intramilitari-20" target="_blank" rel="noopener sponsored">See price on Amazon</a></div>`).join('')+'<p class="note">As an Amazon Associate I earn from qualifying purchases. Supplies do not replace training.</p>';
 VIEW.view=()=>ebar()+userView();VIEW.rooms=()=>ebar()+userView(['tools','Back']);
 const b=document.querySelector('#hub .s'),draw=keep=>{const y=b.scrollTop;b.innerHTML=VIEW[st.v](st);b.scrollTop=keep?y:0};
 const ID={'Active shooter':'shooter','Severe bleeding':'bleed','Cardiac arrest':'cpr',Fire:'fire'},room=()=>data.rooms[st.open];
@@ -414,7 +424,7 @@ const act=(a,x)=>{let keep=0;if(a!=='del'&&a!=='pdel')st.sure=0;
 if(a==='guide'){if(x==='Cardiac arrest')audio();return go(ID[x])}
 if(a==='call')return go('emergency');
 if(a==='chat'||a==='setup')return go(a);
-if(a==='kits'){note('Buy safety kits');return toast('Amazon kit links are coming soon')}
+if(a==='kits'){note('Buy safety kits');st=blank();st.v='kits';return draw()}
 if(a==='front')st=blank();
 else if(a==='to'){st.v=x;note('Tool access')}
 else if(a==='tools')st.v='guides';
